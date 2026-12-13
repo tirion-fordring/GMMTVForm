@@ -1,0 +1,38 @@
+{
+  "url": "https://register.gmm-tv.com/api/member/v1/auth/login",
+  "raw_url": "https://register.gmm-tv.com/api/member/v1/auth/login",
+  "method": "post",
+  "cookies": {
+    "cf_clearance": "ChvQqoQX94Bdse8QuX8DjxDJMFjvI6kZPKUGjhkgxJRVtc0T6HQl_tQB43UW_GjJELaKfFe0DrI9U7e6sYVVtVE-YlxowTZ5jYjqOJ2t3QJmS_lTVp7MrV4mtJ-g0-PHBD2Ca4mUKx5lIR4686mJSrFF0Gt85yc5iMB1AocLMurteI4XlbJBaKInQgbkICaf-NIAoi_6Tf_DzGdBR6U4ko7o9NwvstFvjUiZw-ZjF1EVnhUBsauRrsN-gJMOCvw_XM5Esh-4bealjbNouYlamcWaD_ur5a5D-oVZp43Gz1uxQq8OoXeaAy_J_n7zIJAZ4k5ERqsD0LGKWKXarshIBiHTzCs5GIsjKQ3oVFy9KbTI7DNAEaYbULyDtZ6c_AV7U42O4rcZkrj60KXB-2kjCUJIOB1A7e_cg-5srRxkZT239UKGNdQR8mGQFPmJ-oyGBmEeNaezUSDgkuxyZtQdsP9mR86unHcAaX2uTFtRGzNCfQx3MB4FhodErcP9PeXsTpeqKZNUMEYhq9TVv0CxPTDhfkf37pGL1UvIcNWj66NJc0Aazq6ZmrR4tm2kZ2foLCBbbxrZchgccD05YuGYElwFvyRPZXPH_eBqevTmUVsVccM6d0hVs3N-PhUKMXZwCENrDRxFSYinm_95DI5QBXvw4CTkjfrTOazYgOLoW6jPoKPrsBkhaNiUhqw4c3BnayjzKFIJuerWZ6WptTkKq3qLf9EP9wP1uHdhXBx_p3s1ITR7pCYpYeyMOmohy-YNb5y9pi63xkEBsoMJKnp4-RyFqORzYtW8bOpppTGi8LmH0F9u9S2rcJiYXK9v7RsqjjF1MwVko_vilzsrAdGTIzB89yRGmXsL1zPNGkmkjWU-aJgfCjkF3BAKjSQvp_rwU8-10xHcjfYiscEzRN2biQIvtiWwUQm846blyl5f1ul-xerQ7vFnCpJ853YTLRUD_oemiNRv7apAaKOOtshRL75Ka19nmxBewetLHOfoqjzgWkNeQxSQyrJQaZgSVzPVry1gDd9FkhKXPQQG3-ODLEUAhP87Yh8P3lJqLRXgRl9qLeD3ovKFRkbS-RX7z2ethP5sclbvs1RZfBqGY7FExhnrP2Bbo2QiTUDF7hYQLYURlRmC0zNYsaZkspnQVtnaLdtQXWO057lqGqMA9f2fOdqSvzyPN966S93ielwBTZbX6D8E370cxsx0qX2dQvOrE2F1NjxF-wXtoR8INqXhKrTFRt2lwAX0FI1xpnVKa5s",
+    "_ga": "GA1.1.1027747604.1797092203",
+    "_ga_RHJ2SDW6Y4": "GS2.1.s1797092202$o1$g1$t1797092254$j8$l0$h0"
+  },
+  "headers": {
+    "accept": "*/*",
+    "accept-language": "zh-CN,zh;q=0.9",
+    "cache-control": "no-cache",
+    "content-type": "application/json",
+    "origin": "https://register.gmm-tv.com",
+    "pragma": "no-cache",
+    "priority": "u=1, i",
+    "referer": "https://register.gmm-tv.com/event/jasper-temptation-concert?login=1",
+    "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\"",
+    "sec-ch-ua-arch": "\"arm\"",
+    "sec-ch-ua-bitness": "\"64\"",
+    "sec-ch-ua-full-version": "\"156.0.8078.4\"",
+    "sec-ch-ua-full-version-list": "\"Not:A-Brand\";v=\"8.0.0.0\", \"Chromium\";v=\"156.0.8078.4\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-model": "\"\"",
+    "sec-ch-ua-platform": "\"macOS\"",
+    "sec-ch-ua-platform-version": "\"26.3.1\"",
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin",
+    "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+  },
+  "data": {
+    "email": "danniezhang@bbooookk.online",
+    "password": "qwerQWER1234",
+    "username": "danniezhang@bbooookk.online"
+  }
+}
