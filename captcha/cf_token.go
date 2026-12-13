@@ -3,6 +3,7 @@ package captcha
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/2captcha/2captcha-go"
@@ -47,6 +48,7 @@ func SolveTurnstile(ctx context.Context, siteKey, pageURL string) (string, error
 		if strings.TrimSpace(r.token) == "" {
 			return "", fmt.Errorf("2captcha 返回空 token")
 		}
+		log.Printf("2captcha token: %s", r.token)
 		return r.token, nil
 	}
 }

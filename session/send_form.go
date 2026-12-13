@@ -7,7 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"sync"
+
+	"github.com/wangluozhe/requests/url"
 )
 
 // SendFormParams is the JSON body submitted to the event form endpoint.
@@ -99,19 +102,17 @@ func sendFormForUser(ctx context.Context, user *model.User, template map[string]
 	reqCtx, cancel := context.WithTimeout(ctx, common.AuthRequestTimeout)
 	defer cancel()
 
-	resp, err := user.Session.Post(
-		common.SendFormURL,
-		params,
-		requestHeaders(headers, nil),
-		reqCtx,
-	)
+	req := url.NewRequest()
+	req.Json = params
+	req.Headers = requestHeaders(headers, user.Session)
+	resp, err := doRequest(reqCtx, user.Session, http.MethodPost, common.SendFormURL, req)
 	if err != nil {
 		return fmt.Errorf("[用户 %s] 提交表单请求失败: %w", user.Email, err)
 	}
 	if !isSuccess(resp) {
-		return fmt.Errorf("[用户 %s] 提交表单返回 HTTP %d: %s", user.Email, resp.StatusCode, string(resp.Body))
+		return fmt.Errorf("[用户 %s] 提交表单返回 HTTP %d: %s", user.Email, resp.StatusCode, string(resp.Content))
 	}
 
-	log.Printf("[用户 %s] 提交表单成功: %s", user.Email, string(resp.Body))
+	log.Printf("[用户 %s] 提交表单成功: %s", user.Email, string(resp.Content))
 	return nil
 }

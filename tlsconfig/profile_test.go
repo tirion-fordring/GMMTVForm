@@ -196,6 +196,26 @@ func TestParseForceHTTP1(t *testing.T) {
 	}
 }
 
+func TestParseNumericExclusive(t *testing.T) {
+	const body = `{
+	  "http_version": "h2",
+	  "user_agent": "UA",
+	  "tls": {"ja3": "771,4865,0,29,0", "extensions": []},
+	  "http2": {"sent_frames": [
+	    {"frame_type": "HEADERS", "stream_id": 1, "headers": [],
+	     "priority": {"weight": 256, "depends_on": 0, "exclusive": 1}}
+	  ]}
+	}`
+
+	profile, err := Parse([]byte(body))
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if got := profile.HTTP2Settings.HeaderPriority["exclusive"]; got != true {
+		t.Errorf("exclusive = %v, want true", got)
+	}
+}
+
 func TestParseErrors(t *testing.T) {
 	if _, err := Parse([]byte("not json")); err == nil {
 		t.Error("Parse() error = nil, want invalid JSON error")

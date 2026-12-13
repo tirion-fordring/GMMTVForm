@@ -23,21 +23,20 @@ func Run(ctx context.Context, users *model.UsersInfo) (err error) {
 	if err != nil {
 		return err
 	}
+	// 通过 CapSolver 解出 cf_clearance
+	if err := captcha.SolveCFClearance(ctx, users); err != nil {
+		return err
+	}
+
+	time.Sleep(2 * time.Second)
+	// 提交 Cloudflare 的 md/mdrd 挑战，进入 event 页面验证
+	if err := session.CheckCFClearance(ctx, users); err != nil {
+		return err
+	}
+	time.Sleep(2 * time.Second)
+
 	// 如果cookies失效则登录
 	if err := session.Login(ctx, users); err != nil {
-		return err
-	}
-	time.Sleep(2 * time.Second)
-	// 先获取一波cf_clearance
-	err = captcha.SolveCFClearanceLocal(ctx, users)
-	time.Sleep(2 * time.Second)
-	if err != nil {
-		return err
-	}
-	// 验证cf_clearance是否有效，进入event页面验证
-	err = session.CheckCFClearance(ctx, users)
-	time.Sleep(2 * time.Second)
-	if err != nil {
 		return err
 	}
 	// 验证完成，计算token
@@ -47,7 +46,7 @@ func Run(ctx context.Context, users *model.UsersInfo) (err error) {
 	}
 	common.ScheduleAtSpecificMicrosecond(common.ScheduleTime{
 		Year:   2026,
-		Month:  11,
+		Month:  12,
 		Day:    14,
 		Hour:   13,
 		Minute: 0,

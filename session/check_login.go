@@ -9,6 +9,8 @@ import (
 	"log"
 	"net/http"
 	"strings"
+
+	"github.com/wangluozhe/requests/url"
 )
 
 // checkLogin returns false, nil only for a definitively invalid session.
@@ -21,11 +23,9 @@ func checkLogin(ctx context.Context, user *model.User) (bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, common.AuthRequestTimeout)
 	defer cancel()
 	setAuthToken(user.Session, user.AccessToken)
-	resp, err := user.Session.Get(
-		"https://register.gmm-tv.com/api/member/v1/auth/me",
-		requestHeaders(headers, user.Session),
-		ctx,
-	)
+	req := url.NewRequest()
+	req.Headers = requestHeaders(headers, user.Session)
+	resp, err := doRequest(ctx, user.Session, http.MethodGet, "https://register.gmm-tv.com/api/member/v1/auth/me", req)
 	if err != nil {
 		return false, fmt.Errorf("[用户 %s] 登录状态查询失败: %w", user.Email, err)
 	}
@@ -33,10 +33,10 @@ func checkLogin(ctx context.Context, user *model.User) (bool, error) {
 		return false, nil
 	}
 	if !isSuccess(resp) {
-		return false, fmt.Errorf("[用户 %s] 登录状态查询返回 HTTP %d，保留原登录凭据", user.Email, resp.StatusCode)
+		return false, fmt.Errorf("[用户 %s] 登录状态查询返回 HTTP %d，保留原登录凭据: %s", user.Email, resp.StatusCode, truncateBody(resp.Content))
 	}
-	log.Printf("me请求返回结果：%v", string(resp.Body))
-	identity, err := parseMeUser(resp.Body)
+	log.Printf("me请求返回结果：%v", string(resp.Content))
+	identity, err := parseMeUser(resp.Content)
 	if err != nil {
 		return false, fmt.Errorf("[用户 %s] 登录状态响应异常，保留原登录凭据: %w", user.Email, err)
 	}

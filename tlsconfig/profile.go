@@ -66,9 +66,34 @@ type sentFrame struct {
 }
 
 type framePriority struct {
-	Weight    int  `json:"weight"`
-	DependsOn int  `json:"depends_on"`
-	Exclusive bool `json:"exclusive"`
+	Weight    int      `json:"weight"`
+	DependsOn int      `json:"depends_on"`
+	Exclusive flexBool `json:"exclusive"`
+}
+
+// flexBool accepts both JSON booleans and the 0/1 numbers emitted by some
+// fingerprint reports.
+type flexBool bool
+
+func (b *flexBool) UnmarshalJSON(data []byte) error {
+	switch strings.TrimSpace(string(data)) {
+	case "true":
+		*b = true
+		return nil
+	case "false", "null":
+		*b = false
+		return nil
+	}
+	var number json.Number
+	if err := json.Unmarshal(data, &number); err != nil {
+		return fmt.Errorf("exclusive: 期望 bool 或数字，实际 %s", data)
+	}
+	value, err := number.Float64()
+	if err != nil {
+		return fmt.Errorf("exclusive: %w", err)
+	}
+	*b = value != 0
+	return nil
 }
 
 // LoadFile reads and converts a fingerprint report from path.
@@ -447,7 +472,7 @@ func (r *report) headerPriority() map[string]any {
 		return map[string]any{
 			"weight":    frame.Priority.Weight,
 			"streamDep": frame.Priority.DependsOn,
-			"exclusive": frame.Priority.Exclusive,
+			"exclusive": bool(frame.Priority.Exclusive),
 		}
 	}
 	return nil
@@ -464,7 +489,7 @@ func (r *report) priorityFrames() []map[string]any {
 			"priorityParam": map[string]any{
 				"weight":    frame.Priority.Weight,
 				"streamDep": frame.Priority.DependsOn,
-				"exclusive": frame.Priority.Exclusive,
+				"exclusive": bool(frame.Priority.Exclusive),
 			},
 		})
 	}

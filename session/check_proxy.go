@@ -6,6 +6,9 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
+
+	"github.com/wangluozhe/requests/url"
 )
 
 func CheckProxy(ctx context.Context, usersInfo *model.UsersInfo) error {
@@ -17,12 +20,13 @@ func CheckProxy(ctx context.Context, usersInfo *model.UsersInfo) error {
 	}
 	headers := common.GetHeader("ipinfo")
 	for _, user := range usersInfo.Users {
-		//resp, err := user.Session.Get("https://api.ipify.org?format=json", ctx)
-		resp, err := user.Session.Get("https://myip.ipip.net/json", ctx, requestHeaders(headers, user.Session))
+		req := url.NewRequest()
+		req.Headers = requestHeaders(headers, user.Session)
+		resp, err := doRequest(ctx, user.Session, http.MethodGet, "https://myip.ipip.net/json", req)
 		if err != nil {
 			return err
 		}
-		log.Printf("[用户 %s] 代理信息如下：%s", user.Email, string(resp.Body))
+		log.Printf("[用户 %s] 代理信息如下：%s", user.Email, string(resp.Content))
 	}
 	return nil
 }
