@@ -40,7 +40,10 @@ func InitUsers() *model.UsersInfo {
 		return nil
 	}
 
-	for _, entry := range entries {
+	for i, entry := range entries {
+		if i == 1 {
+			break
+		}
 		// 只读取普通文件，遇到目录、符号链接等就跳过
 		if !entry.Type().IsRegular() {
 			continue
@@ -64,7 +67,7 @@ func InitUsers() *model.UsersInfo {
 			Session:  newHTTPSession(),
 		}
 		if common.IsProxy {
-			if err := user.Session.SetProxy("http://127.0.0.1:7890"); err != nil {
+			if err := user.Session.SetProxy(common.ProxyHttps[i]); err != nil {
 				log.Printf("[用户 %s] 设置代理失败: %v", user.Email, err)
 				return nil
 			}

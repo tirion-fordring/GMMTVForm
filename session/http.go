@@ -1,6 +1,7 @@
 package session
 
 import (
+	"log"
 	"sort"
 	"strings"
 
@@ -10,8 +11,15 @@ import (
 // newHTTPSession creates a session with the Chrome TLS/HTTP2 fingerprint.
 func newHTTPSession() *azuretls.Session {
 	session := azuretls.NewSession()
-	session.Browser = azuretls.Chrome
+	//session.Browser = azuretls.Chrome
 	session.GetClientHelloSpec = azuretls.GetLastChromeVersion
+	ja3 := "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,23-43-0-11-51-45-18-27-65281-13-35-65037-5-16-17613-10,4588-29-23-24,0"
+	if err := session.ApplyJa3(ja3, azuretls.Chrome); err != nil {
+		log.Printf("error applying ja3: %v", err)
+	}
+	if err := session.ApplyHTTP2("1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p"); err != nil {
+		log.Printf("Failed to create session: %v", err)
+	}
 	return session
 }
 

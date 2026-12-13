@@ -7,9 +7,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"GMMTVForm/common"
@@ -134,36 +136,43 @@ func SolveCFClearanceLocal(ctx context.Context, usersInfo *model.UsersInfo) erro
 	if usersInfo == nil {
 		return fmt.Errorf("users info is nil")
 	}
-	proxy := ""
-	if common.IsProxy {
-		proxy = common.ProxyHttp
-	}
-	// cf_clearance 与用户无关，拉一次即可，所有用户共用。
-	local, err := FetchLocal(ctx, "https://register.gmm-tv.com/event", proxy, nil)
-	if err != nil {
-		return err
-	}
-
-	var clearance *http.Cookie
-	for _, c := range local.Cookies {
-		if c.Name == "cf_clearance" {
-			clearance = c.ToHTTPCookie()
-			break
-		}
-	}
-	if clearance == nil {
-		return fmt.Errorf("Scrapling 响应里没有 cf_clearance")
-	}
 
 	// 写进每个用户的 CookieJar（而非 Session.Cookies），才会做域名匹配并被持久化。
 	u := &url.URL{Scheme: "https", Host: "register.gmm-tv.com"}
-	for _, user := range usersInfo.Users {
+	var wg sync.WaitGroup
+	for i, user := range usersInfo.Users {
 		if user == nil || user.Session == nil {
 			continue
 		}
-		if jar := user.Session.CookieJar; jar != nil {
-			common.SetCookies(jar, u, []*http.Cookie{clearance})
+		proxy := ""
+		if common.IsProxy {
+			proxy = common.ProxyHttps[i]
+			proxy = strings.ReplaceAll(proxy, "socks5", "http")
 		}
+		wg.Go(func() {
+			// cf_clearance 与用户无关，拉一次即可，所有用户共用。
+			local, err := FetchLocal(ctx, "https://register.gmm-tv.com/event", proxy, nil)
+			if err != nil {
+				log.Printf("[用户 %v] scrapling请求出错：%v", user.Email, err)
+				return
+			}
+
+			var clearance *http.Cookie
+			for _, c := range local.Cookies {
+				if c.Name == "cf_clearance" {
+					clearance = c.ToHTTPCookie()
+					break
+				}
+			}
+			if clearance == nil {
+				log.Printf("[用户 %v] scrapling 响应里没有 cf_clearance", user.Email)
+				return
+			}
+			if jar := user.Session.CookieJar; jar != nil {
+				common.SetCookies(jar, u, []*http.Cookie{clearance})
+			}
+		})
 	}
+	wg.Wait()
 	return nil
 }

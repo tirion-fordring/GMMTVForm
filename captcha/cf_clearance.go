@@ -80,39 +80,45 @@ func SolveCFClearance(ctx context.Context, users *model.UsersInfo) error {
 	if users == nil {
 		return fmt.Errorf("用户信息未初始化")
 	}
-	cc, err := solveCloudflareChallenge(ctx, cloudflareTask{
-		Type:       "AntiCloudflareTask",
-		WebsiteURL: cfTargetURL,
-		Proxy:      cfProxy,
-		UserAgent:  cfUserAgent,
-	})
-	if err != nil {
-		return err
-	}
-
-	u := &url.URL{Scheme: "https", Host: "register.gmm-tv.com"}
-	cookie := &http.Cookie{
-		Name:   "cf_clearance",
-		Value:  cc.CfClearance,
-		Path:   "/",
-		Secure: true,
-	}
 
 	set := 0
-	for _, user := range users.Users {
+	for i, user := range users.Users {
 		if user == nil || user.Session == nil {
 			continue
 		}
+		proxy := ""
+		if common.IsProxy {
+			proxy = common.ProxyHttps[i]
+			proxy = strings.ReplaceAll(proxy, "socks5://", "")
+		}
+
+		cc, err := solveCloudflareChallenge(ctx, cloudflareTask{
+			Type:       "AntiCloudflareTask",
+			WebsiteURL: cfTargetURL,
+			Proxy:      proxy,
+			UserAgent:  cfUserAgent,
+		})
+		if err != nil {
+			return err
+		}
+
+		u := &url.URL{Scheme: "https", Host: "register.gmm-tv.com"}
+		cookie := &http.Cookie{
+			Name:   "cf_clearance",
+			Value:  cc.CfClearance,
+			Path:   "/",
+			Secure: true,
+		}
+
 		if jar := user.Session.CookieJar; jar != nil {
 			common.SetCookies(jar, u, []*http.Cookie{cookie})
 			set++
 		}
+		log.Printf("[用户 %s]已解出并写入 cf_clearance（%d 个会话）: %s...", user.Email, set, truncate(cc.CfClearance, 24))
 	}
 	if set == 0 {
 		return fmt.Errorf("没有可写入 cf_clearance 的 Session CookieJar")
 	}
-
-	log.Printf("已解出并写入 cf_clearance（%d 个会话）: %s...", set, truncate(cc.CfClearance, 24))
 	return nil
 }
 
