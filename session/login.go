@@ -6,9 +6,12 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/wangluozhe/requests/url"
 )
 
 type LoginParams struct {
@@ -33,6 +36,7 @@ func InitUsers() *model.UsersInfo {
 	users := &model.UsersInfo{
 		UsersMap: make(map[string]*model.User),
 	}
+	profile := loadTLSProfile()
 	dir := filepath.Join("config", "users")
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -40,7 +44,10 @@ func InitUsers() *model.UsersInfo {
 		return nil
 	}
 
-	for _, entry := range entries {
+	for i, entry := range entries {
+		if i == 1 {
+			break
+		}
 		// 只读取普通文件，遇到目录、符号链接等就跳过
 		if !entry.Type().IsRegular() {
 			continue
@@ -63,11 +70,9 @@ func InitUsers() *model.UsersInfo {
 			Password: userData[2],
 			Session:  newHTTPSession(),
 		}
+		applyFingerprint(user.Session, profile)
 		if common.IsProxy {
-			if err := user.Session.SetProxy("http://127.0.0.1:7890"); err != nil {
-				log.Printf("[用户 %s] 设置代理失败: %v", user.Email, err)
-				return nil
-			}
+			user.Session.Proxies = common.ProxyHttps[i]
 		}
 		if err := initCookieJar(user); err != nil {
 			log.Printf("[用户 %s] 初始化 CookieJar 失败: %v", user.Email, err)
@@ -129,21 +134,19 @@ func loginUser(ctx context.Context, user *model.User) error {
 	ctx, cancel := context.WithTimeout(ctx, common.AuthRequestTimeout)
 	defer cancel()
 	var result LoginResponse
-	resp, err := user.Session.Post(
-		"https://register.gmm-tv.com/api/member/v1/auth/login",
-		map[string]string{
-			"email": user.Email, "password": user.Password, "username": user.Username,
-		},
-		requestHeaders(headers, user.Session),
-		ctx,
-	)
+	req := url.NewRequest()
+	req.Json = map[string]string{
+		"email": user.Email, "password": user.Password, "username": user.Username,
+	}
+	req.Headers = requestHeaders(headers, user.Session)
+	resp, err := doRequest(ctx, user.Session, http.MethodPost, "https://register.gmm-tv.com/api/member/v1/auth/login", req)
 	if err != nil {
 		return fmt.Errorf("[用户 %s] 登录请求失败: %w", user.Email, err)
 	}
 	if !isSuccess(resp) {
 		return fmt.Errorf("[用户 %s] 登录接口返回 HTTP %d", user.Email, resp.StatusCode)
 	}
-	_ = resp.JSON(&result)
+	_ = resp.Json(&result)
 	if !result.OK || result.AccessToken == "" {
 		return fmt.Errorf("[用户 %s] 登录未成功或响应缺少 access_token", user.Email)
 	}

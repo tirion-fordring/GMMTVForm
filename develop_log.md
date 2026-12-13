@@ -241,7 +241,24 @@ SHA256("md/" + token)，token就是cUPMDTk 中 __cf_chl_tk 的值
 也就是说，本次请求的c4393b762f8aff4005be857a0a72cd8e7f9f527a851e53baa73d697af6f89364，等于SHA256(md/ClLLxcfJKhs7gs7Q-9V6SZ-6xEYPpQqHj869VS9-mJRoNnklmTz0LuQZVyWpXaEq4WfRF7ENKdjHpEYi2lxLeuJK0LdE0shPfJRvRVzdZB0Jmm30kkn4z5Xk0eLzcMUncH8SubwODtu5q7pRFR4tjrzT0R2iFU-B1ZXzhw)
 他的value为_cf_chl_opt.md，就在cf验证的html里面
 
-key：e8293319eaecfdfa888d2ebe173cf3e2b877a1d6db00005b9850edb1dd8e7725的
+key：e8293319eaecfdfa888d2ebe173cf3e2b877a1d6db00005b9850edb1dd8e7725的计算方式是 SHA256("mdrd/" + token)，value是_cf_chl_opt.mdrd
+
+
+
+## 提交表单结果
+```json
+{
+  "data": null,
+  "errors": "register_not_open",
+  "message": "register_not_open",
+  "meta": {
+    "elapsed_ms": 297,
+    "request_id": "0028l9NMjwrt9-00000UAppt7P-000000000026588",
+    "timestamp": "2026-12-13T19:33:50Z"
+  },
+  "status": "error"
+}
+```
 
 ## TODO
 

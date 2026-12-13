@@ -9,9 +9,17 @@ const (
 	CfTargetURL        = "https://register.gmm-tv.com/event"
 	CfProxy            = "8hgz23541-region-TH-sid-8MtGDvkm-t-1:atava8ct@hk.novproxy.io:1000"
 	//ProxyHttp          = "http://8hgz23541-region-TH-sid-gnz8pWWN-t-1:atava8ct@hk.novproxy.io:1000"
-	ProxyHttp = "http://127.0.0.1:7890"
-	IsProxy   = false
+	SiteKey       = "0x4AAAAAAFSGOd9TrJvhIiyb"
+	FormPageURL   = "https://register.gmm-tv.com/event/jasper-temptation-concert/form?consent=1&round=9"
+	SendFormURL   = "https://register.gmm-tv.com/api/events/form-submit"
+	TLSConfigPath = "config/tls_config.json"
+	IsProxy       = true
 )
+
+var ProxyHttps = []string{
+	"http://pszjtdob2939-region-TH-sid-MGgp2c3E-t-1:4xjayj7c@hk-premium.1024proxy.io:3000",
+	"http://pszjtdob2939-region-TH-sid-UbvafQy5-t-1:4xjayj7c@hk-premium.1024proxy.io:3000",
+}
 
 // 浏览器指纹
 const (

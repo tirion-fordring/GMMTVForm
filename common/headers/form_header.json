@@ -1,0 +1,48 @@
+{
+  "url": "https://register.gmm-tv.com/api/events/form-submit",
+  "raw_url": "https://register.gmm-tv.com/api/events/form-submit",
+  "method": "post",
+  "cookies": {
+    "_ga": "GA1.1.421701722.1797084181",
+    "cf_clearance": "Cl3qA0hxEo7Yzb429Fd5UatbQ846lkfqvaZOp39Uy_RKGZaIhnalIaZoPnoCqRyU0wDWRhQipgOGur-d0Veu9P_B2OKNv_OaHnI7TIjSLiKKy8Sb1HyDNwrDD5mNIm8ABEjMQGisTAk7hR1F5bP0ADVYqH7_fedMPO-Cv2HFXVeXCz4FX-paugG9LsYEDt24lPvgwkU6Ll01WwJhDYg_YE3h7bV-e5AL4-RYD13TY-ITA1sZlr_JtmDR8bI2mSKSfYiGlphfeOedZqoWVN76IknsqAOQX5wMJHk0bpmijsRDef0kui6jpoeUYGof1i1s-X95OdNoDHUVkpBuQwm-6Tk644VrQSDltzzAl02bXr2_vxu2x6PHrWpcX0sswrV6qhtTEBZLmcfGBptSDSP0Zi8lLI_hQC4qx-0idzx6MhxPBmUlSUVGSAdgxQixDcVkQdbfArrWynO73pCwDgDBkWrCR4_ppFNpSnrD8_NIg_9k_1bMk47Xepk5WTPozRFoKZNleNNpO5vP1E-t7HLQG6tAO_RHXZThXWAOqasrciZOnracONB8QD6J7M64C39TQHTYUN2iBs9pr3b32h4DGvwtUQw9Cb83xtJ-IqebciDBEr2cxVMdN_gJznP-y3Pj2CAbqpWy9FG_WV3ZV4IDasb6oyLYFd5OzjIv0ssMZpTIM2myCX_fNlmls8a7XD99Xri31dPnmoQghziCoZYt9MNKjPtvUY_sO-QPrH9D3qUEOsvnmu5o3dCNx7DSDCCIt05R-q-6hcG_ZCfNodccrKAnD4FhtQGF0NGQj-xpBvUxOdA6M9sqc7xC0hJEWUMHB5gOROpOYTZBOk0gD_tObRnMcLhC1sokyq8n1j2QRDfcECC60jqQDC8kNphb2SgZZ9OCId0RHO2CL5lZYTCta0jrZYhY5Y65Hg7XB-ZWi5NoyqXl_zIR1QnrCL_dMGmesw8p5YlK3OnO6By8haAygpRp2Iax7aWmcS7UDUFST2xITR2gRUlmTc-82jCyeCDRY5zjl15rxe9SEDvPuxDzrjtpMXkG_ruNxp_mjC82m5dFAR-X5Gtgrw7IF4GkaEhY2Ospc45iD0DTpXSdOuXn2JJ11CqSaLQkNofvD8OHnCeZJVDY2uIbju2ziWcCUge8Uj-4NPARecuJGHgNvjfMupMtojRgpyWvWSPl7tCl5NbMRvZU189nd4PRqhxPpJY6E5jUtrvgOhKx_h3VSTRdRFf9f4G1zPwegbyXuwJfwg",
+    "efr_session": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUwODY3NCwiZW1haWwiOiJkYW5uaWV6aGFuZ0BiYm9vb29ray5vbmxpbmUiLCJzY29wZSI6ImFjY2VzcyIsImp0aSI6IjdjMGVlNDRmLTJhMjEtNGVlNi1iYjEzLTgyNzYxNjFhZjIyZiIsImlhdCI6MTc5NzEwNzI4NCwiZXhwIjoxNzk5Njk5Mjg0fQ.y2_aJIMVd_xOhhvu-NUzGYd_ce87gK_BELZivVHA5ds",
+    "_ga_RHJ2SDW6Y4": "GS2.1.s1797157724$o6$g1$t1797157738$j46$l0$h0"
+  },
+  "headers": {
+    "accept": "*/*",
+    "accept-language": "zh-CN,zh;q=0.9",
+    "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUwODY3NCwiZW1haWwiOiJkYW5uaWV6aGFuZ0BiYm9vb29ray5vbmxpbmUiLCJzY29wZSI6ImFjY2VzcyIsImp0aSI6IjdjMGVlNDRmLTJhMjEtNGVlNi1iYjEzLTgyNzYxNjFhZjIyZiIsImlhdCI6MTc5NzEwNzI4NCwiZXhwIjoxNzk5Njk5Mjg0fQ.y2_aJIMVd_xOhhvu-NUzGYd_ce87gK_BELZivVHA5ds",
+    "cache-control": "no-cache",
+    "content-type": "application/json",
+    "origin": "https://register.gmm-tv.com",
+    "pragma": "no-cache",
+    "priority": "u=1, i",
+    "referer": "https://register.gmm-tv.com/event/jasper-temptation-concert/form?consent=1&round=9",
+    "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+    "sec-ch-ua-arch": "\"arm\"",
+    "sec-ch-ua-bitness": "\"64\"",
+    "sec-ch-ua-full-version": "\"158.0.8127.108\"",
+    "sec-ch-ua-full-version-list": "\"Chromium\";v=\"158.0.8127.108\", \"Not.A/Brand\";v=\"24.0.0.0\", \"Google Chrome\";v=\"158.0.8127.108\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-model": "\"\"",
+    "sec-ch-ua-platform": "\"macOS\"",
+    "sec-ch-ua-platform-version": "\"26.3.1\"",
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin",
+    "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "x-access-token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUwODY3NCwiZW1haWwiOiJkYW5uaWV6aGFuZ0BiYm9vb29ray5vbmxpbmUiLCJzY29wZSI6ImFjY2VzcyIsImp0aSI6IjdjMGVlNDRmLTJhMjEtNGVlNi1iYjEzLTgyNzYxNjFhZjIyZiIsImlhdCI6MTc5NzEwNzI4NCwiZXhwIjoxNzk5Njk5Mjg0fQ.y2_aJIMVd_xOhhvu-NUzGYd_ce87gK_BELZivVHA5ds",
+    "x-member-authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUwODY3NCwiZW1haWwiOiJkYW5uaWV6aGFuZ0BiYm9vb29ray5vbmxpbmUiLCJzY29wZSI6ImFjY2VzcyIsImp0aSI6IjdjMGVlNDRmLTJhMjEtNGVlNi1iYjEzLTgyNzYxNjFhZjIyZiIsImlhdCI6MTc5NzEwNzI4NCwiZXhwIjoxNzk5Njk5Mjg0fQ.y2_aJIMVd_xOhhvu-NUzGYd_ce87gK_BELZivVHA5ds"
+  },
+  "data": {
+    "event_id": 5,
+    "round_id": 9,
+    "input_first_name": "Dannie",
+    "input_last_name": "Zhang",
+    "phone": "13311041345",
+    "ticket_ref": "1212312",
+    "identity_type_id": 2,
+    "identity_value": "E1231231",
+    "captcha_token": "1.vpRbp9XhDfKVF17QUxZ2dM_ZogtPUwoCexIY957Wq5W9gDvWL1aaJ6d6i_HPkilQcapa7Ij3-m01CqIGI4O6mmLfSztdzXnKAllHj_Uu-QgxezM07dvwCKui9Xn0KW9pw1M46asleUvfVv_T6NLNu9XFueWdbQkU1ZDo1GclEyUEhHvEm61JZ-PbYO3Y9hpYJ5X-WXhm5Y05gdzcWyjOMacqfJZULu83xsdXaRAFqB4NcQhQOW7n5s3QORJLpZmLqb4u2f-kibDPubX3proZYJi9jnkvfXPELBy8SlG4QjUzdoEVf9eCv7oLdHEDoWiXHhHc-ufQuHgFi81TdtliCOXYUmqus8w8CNJXb9btvyj-Ke63vKRlJF6p9Qik1H05oShPa7m40ftMPT2NtzhDOra_bbFp3NgixY5U8PXfxZzn0Be3U6VBClaoXftTR57r5g8Xra5O6Vl3zcl35oaVBgoAtC35L_9Pel5Ye9HTDxvFIfDIT4JaM7_xzGxv_ZlJuNRl-j3gwSFrdEJ3Ty6EIiNLnwWe-HgI4KsieGOEfwVHhYaRgxG43ZOHIUghNHEOT4qicIndYUS1Z9cGNuz6HL0xud7bKkQoEQLjjQ5kGIPMvp-OkkcpCcJFxTuJpYT8N7PerxOXepYxSBukLfcKYhQWSB5jkHy5tyafc3u7Ue7xWIvC2MGmx-26V2iLpgbd.iN7kFXZSDNv1NUghSsNl9A.6488ac940a6d6811059ab1eecbde335b24e502e8cdee6299b39477bfb0c6083a"
+  }
+}

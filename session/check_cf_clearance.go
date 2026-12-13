@@ -1,38 +1,51 @@
 package session
 
 import (
-	"GMMTVForm/common"
 	"GMMTVForm/model"
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 )
 
-func CheckCFClearance(ctx context.Context, usersInfo *model.UsersInfo) (bool, error) {
-	headers := common.GetHeader("event")
-	if headers == nil {
-		return false, fmt.Errorf("[用户 all] 读取event请求头配置失败")
+// CheckCFClearance fetches /event for each user. When Cloudflare returns its
+// managed challenge, it answers the md/mdrd challenge and retries.
+func CheckCFClearance(ctx context.Context, usersInfo *model.UsersInfo) error {
+	if usersInfo == nil {
+		return fmt.Errorf("users info is nil")
 	}
-	ctx, cancel := context.WithTimeout(ctx, common.AuthRequestTimeout)
-	defer cancel()
 	for _, user := range usersInfo.Users {
-		resp, err := user.Session.Get(
-			"https://register.gmm-tv.com/event",
-			requestHeaders(headers, user.Session),
-			ctx,
-		)
+		if user == nil || user.Session == nil {
+			continue
+		}
+		reqCtx, cancel := context.WithTimeout(ctx, cfChallengeTimeout)
+		resp, err := fetchEvent(reqCtx, user)
 		if err != nil {
-			return false, fmt.Errorf("[用户 %s] event页面查询失败: %w", user.Email, err)
+			cancel()
+			return fmt.Errorf("[用户 %s] event页面查询失败: %w", user.Email, err)
 		}
 		if resp.StatusCode == http.StatusUnauthorized {
-			return false, nil
+			cancel()
+			return nil
+		}
+		if isCFChallenge(resp) {
+			log.Printf("[用户 %s] 收到 Cloudflare 挑战，提交 md/mdrd 字段", user.Email)
+			if err := solveCFChallenge(reqCtx, user, string(resp.Content)); err != nil {
+				cancel()
+				return fmt.Errorf("[用户 %s] %w", user.Email, err)
+			}
+			resp, err = fetchEvent(reqCtx, user)
+			if err != nil {
+				cancel()
+				return fmt.Errorf("[用户 %s] event页面重试失败: %w", user.Email, err)
+			}
 		}
 		if !isSuccess(resp) {
-			return false, fmt.Errorf("[用户 %s] cf_clearance状态查询返回 HTTP %d，保留原登录凭据", user.Email, resp.StatusCode)
+			cancel()
+			return fmt.Errorf("[用户 %s] cf_clearance状态查询返回 HTTP %d，保留原登录凭据: %s", user.Email, resp.StatusCode, truncateBody(resp.Content))
 		}
-		body := resp.Body
-		fmt.Println(string(body))
+		cancel()
+		log.Printf("[用户 %s] cf_clearance检查通过", user.Email)
 	}
-
-	return true, nil
+	return nil
 }

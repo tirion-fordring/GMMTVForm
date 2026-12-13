@@ -2,6 +2,7 @@ package captcha
 
 import (
 	"GMMTVForm/common"
+	"GMMTVForm/session"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -14,6 +15,8 @@ import (
 	"time"
 
 	"GMMTVForm/model"
+
+	chttp "github.com/wangluozhe/chttp"
 )
 
 // CapSolver 的 Cloudflare Challenge 任务（AntiCloudflareTask）配置。
@@ -80,39 +83,81 @@ func SolveCFClearance(ctx context.Context, users *model.UsersInfo) error {
 	if users == nil {
 		return fmt.Errorf("用户信息未初始化")
 	}
-	cc, err := solveCloudflareChallenge(ctx, cloudflareTask{
-		Type:       "AntiCloudflareTask",
-		WebsiteURL: cfTargetURL,
-		Proxy:      cfProxy,
-		UserAgent:  cfUserAgent,
-	})
-	if err != nil {
-		return err
-	}
 
-	u := &url.URL{Scheme: "https", Host: "register.gmm-tv.com"}
-	cookie := &http.Cookie{
-		Name:   "cf_clearance",
-		Value:  cc.CfClearance,
-		Path:   "/",
-		Secure: true,
-	}
-
-	set := 0
-	for _, user := range users.Users {
+	solved := 0
+	for i, user := range users.Users {
 		if user == nil || user.Session == nil {
 			continue
 		}
-		if jar := user.Session.CookieJar; jar != nil {
-			common.SetCookies(jar, u, []*http.Cookie{cookie})
-			set++
+		// Step 1: fetch the 403 challenge page with the Go client. This exact
+		// HTML is what CapSolver solves and what the md/mdrd POST answers.
+		challengeHTML, challenged, err := session.FetchCFChallenge(ctx, user)
+		if err != nil {
+			return fmt.Errorf("[用户 %s] 获取 Cloudflare 挑战页失败: %w", user.Email, err)
 		}
-	}
-	if set == 0 {
-		return fmt.Errorf("没有可写入 cf_clearance 的 Session CookieJar")
-	}
+		if !challenged {
+			log.Printf("[用户 %s] 当前无需 Cloudflare 挑战", user.Email)
+			continue
+		}
 
-	log.Printf("已解出并写入 cf_clearance（%d 个会话）: %s...", set, truncate(cc.CfClearance, 24))
+		proxy := ""
+		if common.IsProxy {
+			proxy = common.ProxyHttps[i]
+			proxy = strings.TrimPrefix(strings.ReplaceAll(proxy, "socks5://", ""), "http://")
+			proxy = strings.TrimPrefix(proxy, "https://")
+		}
+
+		// Step 2: hand the same challenge HTML to CapSolver.
+		cc, err := solveCloudflareChallenge(ctx, cloudflareTask{
+			Type:       "AntiCloudflareTask",
+			WebsiteURL: cfTargetURL,
+			Proxy:      proxy,
+			UserAgent:  cfUserAgent,
+			HTML:       challengeHTML,
+		})
+		if err != nil {
+			return err
+		}
+
+		u := &url.URL{Scheme: "https", Host: "register.gmm-tv.com"}
+		cookie := &http.Cookie{
+			Name:   "cf_clearance",
+			Value:  cc.CfClearance,
+			Domain: "gmm-tv.com",
+			Path:   "/",
+			Secure: true,
+		}
+
+		if cc.UserAgent != "" {
+			if user.Session.Headers == nil {
+				user.Session.Headers = &chttp.Header{}
+			}
+			user.Session.Headers.Set("User-Agent", cc.UserAgent)
+		}
+		if jar := user.Session.Cookies; jar != nil {
+			// The browser sends the trace probe before the real clearance; add
+			// it first so the cookie jar keeps that order.
+			probe := &http.Cookie{
+				Name:   "cf_clearance",
+				Value:  "invalid_trace_probe",
+				Domain: "register.gmm-tv.com",
+				Path:   "/",
+				Secure: true,
+			}
+			common.SetCookies(jar, u, []*http.Cookie{probe})
+			common.SetCookies(jar, u, []*http.Cookie{cookie})
+		}
+
+		// Step 3: immediately answer the same challenge with md/mdrd.
+		if err := session.SolveCFChallenge(ctx, user, challengeHTML); err != nil {
+			return fmt.Errorf("[用户 %s] %w", user.Email, err)
+		}
+		solved++
+		log.Printf("[用户 %s] 已解出 cf_clearance 并提交挑战: %s...", user.Email, truncate(cc.CfClearance, 24))
+	}
+	if solved == 0 {
+		log.Printf("所有用户当前都无需 Cloudflare 挑战")
+	}
 	return nil
 }
 

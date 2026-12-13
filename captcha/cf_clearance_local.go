@@ -1,18 +1,21 @@
 package captcha
 
 import (
+	"GMMTVForm/common"
 	"GMMTVForm/model"
+	"GMMTVForm/session"
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
-
-	"GMMTVForm/common"
 )
 
 const (
@@ -32,6 +35,7 @@ type LocalFetchResult struct {
 		BodyEncoding string            `json:"body_encoding"`
 	} `json:"response"`
 	Cookies []ScraplingCookie `json:"cookies"`
+	TLS     json.RawMessage   `json:"tls"`
 }
 
 // ScraplingCookie 对应本地 Scrapling 服务返回的 cookie 结构（字段名与 OpenAPI 一致）。
@@ -130,40 +134,58 @@ func FetchLocal(ctx context.Context, targetURL, proxy string, cookies map[string
 	return &result, nil
 }
 
+// SolveCFClearanceLocal is the first step of the run: it asks the scrapling
+// browser to clear Cloudflare, then installs the returned cf_clearance and the
+// browser's TLS fingerprint on every user session.
 func SolveCFClearanceLocal(ctx context.Context, usersInfo *model.UsersInfo) error {
 	if usersInfo == nil {
 		return fmt.Errorf("users info is nil")
 	}
-	proxy := ""
-	if common.IsProxy {
-		proxy = common.ProxyHttp
-	}
-	// cf_clearance 与用户无关，拉一次即可，所有用户共用。
-	local, err := FetchLocal(ctx, "https://register.gmm-tv.com/event", proxy, nil)
-	if err != nil {
-		return err
-	}
 
-	var clearance *http.Cookie
-	for _, c := range local.Cookies {
-		if c.Name == "cf_clearance" {
-			clearance = c.ToHTTPCookie()
-			break
-		}
-	}
-	if clearance == nil {
-		return fmt.Errorf("Scrapling 响应里没有 cf_clearance")
-	}
-
-	// 写进每个用户的 CookieJar（而非 Session.Cookies），才会做域名匹配并被持久化。
 	u := &url.URL{Scheme: "https", Host: "register.gmm-tv.com"}
-	for _, user := range usersInfo.Users {
+	errs := make([]error, len(usersInfo.Users))
+	var wg sync.WaitGroup
+	for i, user := range usersInfo.Users {
 		if user == nil || user.Session == nil {
 			continue
 		}
-		if jar := user.Session.CookieJar; jar != nil {
-			common.SetCookies(jar, u, []*http.Cookie{clearance})
+		proxy := ""
+		if common.IsProxy {
+			if i >= len(common.ProxyHttps) {
+				errs[i] = fmt.Errorf("[用户 %s] 缺少可用代理", user.Email)
+				continue
+			}
+			proxy = common.ProxyHttps[i]
+			proxy = strings.ReplaceAll(proxy, "socks5", "http")
 		}
+		wg.Go(func() {
+			local, err := FetchLocal(ctx, "https://register.gmm-tv.com/event", proxy, nil)
+			if err != nil {
+				errs[i] = fmt.Errorf("[用户 %s] scrapling 请求失败: %w", user.Email, err)
+				return
+			}
+
+			var clearance *http.Cookie
+			for _, c := range local.Cookies {
+				if c.Name == "cf_clearance" {
+					clearance = c.ToHTTPCookie()
+					break
+				}
+			}
+			if clearance == nil {
+				errs[i] = fmt.Errorf("[用户 %s] scrapling 响应里没有 cf_clearance", user.Email)
+				return
+			}
+			if jar := user.Session.Cookies; jar != nil {
+				common.SetCookies(jar, u, []*http.Cookie{clearance})
+			}
+			if err := session.ApplyTLSJSON(user.Session, local.TLS); err != nil {
+				errs[i] = fmt.Errorf("[用户 %s] 应用 scrapling TLS 指纹失败: %w", user.Email, err)
+				return
+			}
+			log.Printf("[用户 %s] 已从 scrapling 获取 cf_clearance 和 TLS 指纹", user.Email)
+		})
 	}
-	return nil
+	wg.Wait()
+	return errors.Join(errs...)
 }
